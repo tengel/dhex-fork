@@ -4,6 +4,7 @@
 #include <ctype.h>
 #include <stdlib.h>
 #include <errno.h>
+#include <err.h>
 
 #include "datatypes.h"
 
@@ -89,6 +90,11 @@ static int parseLine(tHighlight* marker, const char* line)
 int parsehlmarkerfile(tHighlight* marker, uint32_t* num, const char* filename)
 {
     FILE* f = fopen(filename, "r");
+    if (f == NULL)
+    {
+        warn("error reading hl marker file '%s'", filename);
+        return RETNOK;
+    }
     char line[0xff];
     *num = 0;
     while (!feof(f) &&
