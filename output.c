@@ -96,7 +96,7 @@ void drawcenterframe(tOutput* output,tInt8 h,tInt8 w,char* header)
 	drawframe(output,LINES/2-h/2,COLS/2-w/2,h,w,header);
 }
 
-uicolors findcolor(unsigned char* c1, unsigned char* c2, bool diffmode,
+uicolors findcolor(tInt16* c1, tInt16* c2, bool diffmode,
 					const tBuffer* hBuf, bool hexwindow, tUInt8 windowfield,
 					tInt64 cursorpos, tUInt64 pos)
 {
@@ -196,7 +196,7 @@ void printbuffersingle(tOutput* output,tBuffer* hBuf1,tInt64 cursorpos1,tUInt64 
 			wmove(output->win,i+1,addrwidth+3);
 			for (j=0;j<bytesperline;j++)
 			{
-				unsigned char	c;
+				tInt16	c;
 				setcolor(output,COLOR_HEXFIELD);
 				if ((intpos1+j)<hBuf1->filesize) c=hBuf1->data[intpos1+j];
 				else	c=-1;
@@ -220,7 +220,7 @@ void printbuffersingle(tOutput* output,tBuffer* hBuf1,tInt64 cursorpos1,tUInt64 
 			}
 			for (j=0;j<bytesperline;j++)
 			{
-				unsigned char c;
+				tInt16 c;
 				if (intpos1<hBuf1->filesize)
 					c=hBuf1->data[intpos1];
 				else c=' ';
@@ -316,7 +316,7 @@ void printbufferdiff(tOutput* output,tBuffer* hBuf1,tBuffer* hBuf2,tInt64 cursor
 			wmove(output->win,i+1,addrwidth+3);
 			for (j=0;j<bytesperline;j++)
 			{
-				unsigned char	c1,c2;
+				tInt16	c1,c2;
 				setcolor(output,COLOR_HEXFIELD);
 				if ((intpos1+j)>=0 && (intpos1+j)<hBuf1->filesize) c1=hBuf1->data[intpos1+j];
 				else	c1=-1;
@@ -340,7 +340,7 @@ void printbufferdiff(tOutput* output,tBuffer* hBuf1,tBuffer* hBuf2,tInt64 cursor
 			wmove(output->win,i+1,COLS-bytesperline);
 			for (j=0;j<bytesperline;j++)
 			{
-				unsigned char c1,c2;
+				tInt16 c1,c2;
 				if (intpos1>=0 && intpos1<hBuf1->filesize)
 					c1=hBuf1->data[intpos1];
 				else c1=' ';
@@ -373,7 +373,7 @@ void printbufferdiff(tOutput* output,tBuffer* hBuf1,tBuffer* hBuf2,tInt64 cursor
 			wmove(output->win,i+1+LINES/2,addrwidth+3);
 			for (j=0;j<bytesperline;j++)
 			{
-				unsigned char	c1,c2;
+				tInt16	c1,c2;
 				setcolor(output,COLOR_HEXFIELD);
 				if ((intpos1+j)>=0 && (intpos1+j)<hBuf1->filesize) c1=hBuf1->data[intpos1+j];
 				else	c1=-1;
@@ -397,7 +397,7 @@ void printbufferdiff(tOutput* output,tBuffer* hBuf1,tBuffer* hBuf2,tInt64 cursor
 			wmove(output->win,i+1+LINES/2,COLS-bytesperline);
 			for (j=0;j<bytesperline;j++)
 			{
-				unsigned char c1,c2;
+				tInt16 c1,c2;
 				if (intpos1>=0 && intpos1<hBuf1->filesize)
 					c1=hBuf1->data[intpos1];
 				else c1=' ';
