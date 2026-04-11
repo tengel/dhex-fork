@@ -39,12 +39,14 @@ static int parseLine(tHighlight* marker, const char* line)
 {
     for (int cIdx = 0; cIdx < ARRAY_SIZE(COLORS_STR); ++cIdx)
     {
+        // color name
         if (strncasecmp(line, COLORS_STR[cIdx], strlen(COLORS_STR[cIdx])) != 0)
         {
             continue;
         }
+        // marker type ('@'=address; ':'=value)
         const char* typeStr = line + strlen(COLORS_STR[cIdx]);
-        typeStr += strspn(typeStr, "\t "); ;
+        typeStr += strspn(typeStr, "\t ");
         if (*typeStr == '@')
         {
             marker->type = HLMARKER_POS;
@@ -57,6 +59,7 @@ static int parseLine(tHighlight* marker, const char* line)
         {
             return RETNOK;
         }
+        // numA (address start or value)
         const char* numAstr = typeStr + 1;
         char* numBstr = NULL;
         marker->numA = -1;
@@ -68,18 +71,85 @@ static int parseLine(tHighlight* marker, const char* line)
         {
             return RETNOK;
         }
+        char* endPtr = numBstr;
+        // numB (optional address end)
         if (*typeStr == '@' && *numBstr == '-')
         {
             numBstr += 1;
-            char* endPtr = NULL;
+            endPtr = NULL;
             marker->numB = strtoull(numBstr, &endPtr, 0);
             if (errno != 0 || endPtr == numBstr)
             {
                 return RETNOK;
             }
         }
-        // printf("hlmarkers: color=%-10s  type=%c numA=%-8lld numB=%-8lld \n",
-        //        COLORS_STR[cIdx], *typeStr, marker->numA, marker->numB);
+        // marker  data type
+        marker->dtype = HL_DT_NONE;
+        char* dtypeBegin = strchr(endPtr, '(');
+        char* dtypeEnd = strchr(endPtr, ')');
+        if (dtypeBegin != NULL && dtypeEnd != NULL)
+        {
+            char* dtStr = dtypeBegin + 1;
+            if (*dtStr == '<')
+            {
+                marker->endian = HL_DT_ENDIAN_LITTLE;
+                dtStr += 1;
+            }
+            else if (*dtStr == '>')
+            {
+                marker->endian = HL_DT_ENDIAN_BIG;
+                dtStr += 1;
+            }
+            else
+            {
+                marker->endian = HL_DT_ENDIAN_BIG;
+            }
+            int dtLen = dtypeEnd - dtStr;
+            if (strncasecmp(dtStr, "int8", dtLen) == 0)
+            {
+                marker->dtype = HL_DT_INT8;
+            }
+            else if (strncasecmp(dtStr, "int16", dtLen) == 0)
+            {
+                marker->dtype = HL_DT_INT16;
+            }
+            else if (strncasecmp(dtStr, "int32", dtLen) == 0)
+            {
+                marker->dtype = HL_DT_INT32;
+            }
+            else if (strncasecmp(dtStr, "int64", dtLen) == 0)
+            {
+                marker->dtype = HL_DT_INT64;
+            }
+            else if (strncasecmp(dtStr, "uint8", dtLen) == 0)
+            {
+                marker->dtype = HL_DT_UINT8;
+            }
+            else if (strncasecmp(dtStr, "uint16", dtLen) == 0)
+            {
+                marker->dtype = HL_DT_UINT16;
+            }
+            else if (strncasecmp(dtStr, "uint32", dtLen) == 0)
+            {
+                marker->dtype = HL_DT_UINT32;
+            }
+            else if (strncasecmp(dtStr, "uint64", dtLen) == 0)
+            {
+                marker->dtype = HL_DT_UINT64;
+            }
+            else
+            {
+                return RETNOK;
+            }
+        }
+        char* comment = dtypeEnd != 0 ? dtypeEnd + 1 : endPtr;
+        comment += strspn(comment, "\t ");
+        comment[strcspn(comment, "\r\n")] = 0;
+        strncpy(marker->comment, comment, sizeof(marker->comment));
+        // printf("hlmarkers: color=%-10s  type=%c numA=%-8lld numB=%-8lld "
+        //        "dtype=%-2d endian=%d\n",
+        //        COLORS_STR[cIdx], *typeStr, marker->numA, marker->numB,
+        //        marker->dtype, marker->endian);
         marker->color = COLORS_UI[cIdx];
         marker->colord = COLORS_UIDIFF[cIdx];
         return RETOK;

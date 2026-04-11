@@ -61,7 +61,7 @@ void setcolor(tOutput* output,uicolors col)
 	wattrset(output->win,output->attrs[col]);
 }
 
-void drawframe(tOutput* output,tInt16 y,tInt16 x,tInt8 h,tInt8 w,char* header)
+void drawframe(tOutput* output,tInt16 y,tInt16 x,tInt16 h,tInt16 w,char* header)
 {
 	int i;
 	int j;
@@ -426,7 +426,7 @@ void printmainmenu(tOutput* output,tBool diffmode)
 "HexCal",	// F5
 "      ",	// F6
 "      ",	// F7
-"      ",	// F8
+"Marker",	// F8
 "Undo  ",	// F9
 "Quit  "};	// F10
 

@@ -18,6 +18,7 @@
 #include "gpl.h"
 #include "markers.h"
 #include "hlmarkers.h"
+#include "markers_win.h"
 #include "correlation.h"
 
 void welcomescreen(char* argv0)
@@ -716,6 +717,7 @@ int main(int argc,char** argv)
 					find_correlation(output,&correlation,buf1,buf2,&cursorpos1,&cursorpos2);
 				}
 			}
+			if (ch==KEYF8) markers_win(output, buf1);
 			if ((ch==KEYF9 || (ch=='u' && windowfield==0)) && !diffmode)
 			{
 				if (buf1->changesnum) 
