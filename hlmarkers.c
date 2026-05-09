@@ -137,6 +137,18 @@ static int parseLine(tHighlight* marker, const char* line)
             {
                 marker->dtype = HL_DT_UINT64;
             }
+            else if (strncasecmp(dtStr, "float16", dtLen) == 0)
+            {
+                marker->dtype = HL_DT_FLOAT16;
+            }
+            else if (strncasecmp(dtStr, "float32", dtLen) == 0)
+            {
+                marker->dtype = HL_DT_FLOAT32;
+            }
+            else if (strncasecmp(dtStr, "float64", dtLen) == 0)
+            {
+                marker->dtype = HL_DT_FLOAT64;
+            }
             else
             {
                 return RETNOK;

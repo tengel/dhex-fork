@@ -19,7 +19,8 @@
  *   The dhex marker window decodes bytes to a numerical value when a data type
  *   is given. The data type specifier is ([BYTE_ORDER]TYPE). BYTE_ORDER is '<'
  *   for little endian and '>' for big endian. Big endian is the default when no
- *   BYTE_ORDER is given. TYPE is one of INT or UINT in size 8, 16, 32 or 64.
+ *   BYTE_ORDER is given. TYPE is one of INT or UINT in size 8, 16, 32 or 64 or
+ *   float16, 32 or 64.
  * COMMENT
  *   The remaining characters of the line are treated as comment. Comments are
  *   visible in the dhex marker window.

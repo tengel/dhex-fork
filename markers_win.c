@@ -5,12 +5,101 @@
 #include "input.h"
 
 static const char* HL_DATATYPE_STR[] = {"none", "int8", "int16", "int32", "int64",
-                                        "uint8", "uint16", "uint32", "uint64"};
+                                        "uint8", "uint16", "uint32", "uint64",
+                                        "float16", "float32", "float64"};
 static const char* HL_BYTEORDER_STR[] = {" ", "<", ">"};
 static const unsigned int HL_DATATYPE_LEN[] = {0, 1, 2, 4, 8, 1, 2, 4, 8};
 
-char* bytesToString(const uint8_t* raw, unsigned int len, hldatatype dtype,
-                    hlbyteorder endian)
+char* convertFloat(const uint8_t* raw, unsigned int len, hldatatype dtype,
+                   hlbyteorder endian)
+{
+    static char sBuf[40] = "?";
+    float value = 0;
+    int lenM;
+    int bias;
+    uint64_t e;
+    uint64_t m;
+    uint8_t s;
+
+    if (dtype == HL_DT_FLOAT16)
+    {
+        // binary16: sign (1), exponent (5), mantissa (10)
+        if (len != 2) goto errOut;
+        lenM = 10;
+        bias = 15;
+        if (endian == HL_DT_ENDIAN_BIG)
+        {
+            e = (raw[0] & 0x7f) >> 2;
+            m = (raw[0] & 0x03) << 7 | raw[1];
+        }
+        else
+        {
+            e = (raw[1] & 0x7f) >> 2;
+            m = (raw[1] & 0x03) << 7 | raw[0];
+        }
+    }
+    else if (dtype == HL_DT_FLOAT32)
+    {
+        // binary32: sign (1), exponent (8), mantissa (23)
+        if (len != 4) goto errOut;
+        lenM = 23;
+        bias = 127;
+        if (endian == HL_DT_ENDIAN_BIG)
+        {
+            e = (raw[0] & 0x7f) << 1 | (raw[1] & 0x80) >> 7;
+            m = (raw[1] & 0x7f) << 16 | raw[2] << 8 | raw[3];
+        }
+        else
+        {
+            e = (raw[3] & 0x7f) << 1 | (raw[2] & 0x80) >> 7;
+            m = (raw[2] & 0x7f) << 16 | raw[1] << 8 | raw[0];
+        }
+    }
+    else if (dtype == HL_DT_FLOAT64)
+    {
+        // binary64: sign (1), exponent (11), mantissa (52)
+        if (len != 8) goto errOut;
+        lenM = 52;
+        bias = 1023;
+        if (endian == HL_DT_ENDIAN_BIG)
+        {
+            e = (raw[0] & 0x7f) << 4 | (raw[1] & 0xf0) >> 4;
+            m = ((uint64_t) raw[1] & 0x0f) << 48 | (uint64_t) raw[2] << 40 |
+                (uint64_t) raw[3] << 32 | raw[4] << 24 | raw[5] << 16 |
+                raw[6] << 8 | raw[7];
+        }
+        else
+        {
+            e = (raw[7] & 0x7f) << 4 | (raw[6] & 0xf0) >> 4;
+            m = ((uint64_t) raw[6] & 0x0f) << 48 | (uint64_t) raw[5] << 40 |
+                (uint64_t) raw[4] << 32 | raw[3] << 24 | raw[2] << 16 |
+                raw[1] << 8 | raw[0];
+        }
+    }
+    else
+    {
+        goto errOut;
+    }
+    if (endian == HL_DT_ENDIAN_BIG)
+    {
+        s = raw[0] >> 7;
+    }
+    else
+    {
+        s = raw[len - 1] >> 7;
+    }
+
+    int64_t sign = s == 1 ? -1 : 1;
+    e = e - bias;
+    double md = m + (1llu << lenM);
+    value = (md / (1llu << lenM)) * (1llu << e) * sign;
+    snprintf(sBuf, sizeof(sBuf), "%f", value);
+errOut:
+    return sBuf;
+}
+
+char* convertInteger(const uint8_t* raw, unsigned int len, hldatatype dtype,
+                     hlbyteorder endian)
 {
     static char sBuf[40];
     char* formatStr;
@@ -55,6 +144,27 @@ char* bytesToString(const uint8_t* raw, unsigned int len, hldatatype dtype,
     }
     snprintf(sBuf, sizeof(sBuf), formatStr, value);
     return sBuf;
+}
+
+char* bytesToString(const uint8_t* raw, unsigned int len, hldatatype dtype,
+                    hlbyteorder endian)
+{
+    if (dtype == HL_DT_INT8 || dtype == HL_DT_INT16 ||
+        dtype == HL_DT_INT32 || dtype == HL_DT_INT64 ||
+        dtype == HL_DT_UINT8 || dtype == HL_DT_UINT16 ||
+        dtype == HL_DT_UINT32 || dtype == HL_DT_UINT64)
+    {
+        return convertInteger(raw, len, dtype, endian);
+    }
+    else if (dtype == HL_DT_FLOAT16 || dtype == HL_DT_FLOAT32 ||
+             dtype == HL_DT_FLOAT64)
+    {
+        return convertFloat(raw, len, dtype, endian);
+    }
+    else
+    {
+        return "?";
+    }
 }
 
 void markers_win(tOutput* output, const tBuffer* hBuf)

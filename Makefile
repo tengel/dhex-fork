@@ -11,7 +11,7 @@ $(TARGET): $(OBJ)
 	@echo linking $(TARGET)
 	@gcc $(OBJ) $(LDFLAGS) -o $(TARGET)
 
-%.o: %.c
+%.o: %.c Makefile
 	@echo compiling $<
 	@gcc $(CFLAGS) -c $< -o $@
 

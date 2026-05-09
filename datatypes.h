@@ -48,7 +48,8 @@ typedef	struct	_tChange
 #define	NUMHLMARKERS	100
 typedef enum {HLMARKER_POS, HLMARKER_VALUE} hlmarkertype;
 typedef enum {HL_DT_NONE, HL_DT_INT8, HL_DT_INT16, HL_DT_INT32, HL_DT_INT64,
-				HL_DT_UINT8, HL_DT_UINT16, HL_DT_UINT32, HL_DT_UINT64} hldatatype;
+				HL_DT_UINT8, HL_DT_UINT16, HL_DT_UINT32, HL_DT_UINT64,
+				HL_DT_FLOAT16, HL_DT_FLOAT32, HL_DT_FLOAT64} hldatatype;
 typedef enum {HL_DT_ENDIAN_UNKNOWN, HL_DT_ENDIAN_LITTLE, HL_DT_ENDIAN_BIG} hlbyteorder;
 
 typedef	struct _tHighlight
